@@ -17,6 +17,19 @@
       </form>
     </div><!-- End Search Bar -->
 
+    <?php
+    helper('number');
+    $discountModel = new \App\Models\DiscountModel();
+    $todayDiscount = $discountModel->where('tanggal', date('Y-m-d'))->first();
+    if ($todayDiscount):
+    ?>
+    <div class="ms-4 d-none d-md-block">
+        <span class="badge bg-success rounded-pill px-3 py-2" style="font-size: 0.9em;">
+            Hari ini ada diskon <?= number_to_currency($todayDiscount['nominal'], 'IDR') ?> per item
+        </span>
+    </div>
+    <?php endif; ?>
+
     <nav class="header-nav ms-auto">
       <ul class="d-flex align-items-center">
 

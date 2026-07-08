@@ -23,11 +23,25 @@
       <!-- munculkan menu produk -->    
 
       <li class="nav-item">
-        <a class="nav-link <?php echo (uri_string() == 'produk') ? "" : "collapsed" ?>" href="produk">
+        <a class="nav-link <?php echo (uri_string() == 'produk') ? "" : "collapsed" ?>" href="<?= base_url('produk') ?>">
           <i class="bi bi-receipt"></i>
           <span>Produk</span>
         </a>
       </li><!-- End produk Nav -->
+
+      <li class="nav-item">
+        <a class="nav-link <?php echo (uri_string() == 'diskon') ? "" : "collapsed" ?>" href="<?= base_url('diskon') ?>">
+          <i class="bi bi-tags"></i>
+          <span>Diskon</span>
+        </a>
+      </li><!-- End diskon Nav -->
+
+      <li class="nav-item">
+        <a class="nav-link <?php echo (uri_string() == 'pembelian') ? "" : "collapsed" ?>" href="<?= base_url('pembelian') ?>">
+          <i class="bi bi-cart"></i>
+          <span>Pembelian</span>
+        </a>
+      </li><!-- End pembelian Nav -->
       <?php
       }
       ?>

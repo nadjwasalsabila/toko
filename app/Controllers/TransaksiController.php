@@ -23,9 +23,21 @@ class TransaksiController extends BaseController
     }
     public function index()
     {  
+        $discountModel = new \App\Models\DiscountModel();
+        $discount = $discountModel->where('tanggal', date('Y-m-d'))->first();
+        $discountNominal = $discount ? $discount['nominal'] : 0;
+
+        $items = $this->cart->contents();
+        $totalOriginal = $this->cart->total();
+        $totalDiscount = 0;
+        foreach ($items as $item) {
+            $totalDiscount += $item['qty'] * $discountNominal;
+        }
+
         $data = [
-            'items' => $this->cart->contents(),
-            'total' => $this->cart->total()  
+            'items' => $items,
+            'total' => $totalOriginal - $totalDiscount,
+            'discount' => $discountNominal
         ];
 
         return view('v_keranjang', $data);
@@ -98,10 +110,21 @@ class TransaksiController extends BaseController
 
     public function checkout()
     {  
-        
+        $discountModel = new \App\Models\DiscountModel();
+        $discount = $discountModel->where('tanggal', date('Y-m-d'))->first();
+        $discountNominal = $discount ? $discount['nominal'] : 0;
+
+        $items = $this->cart->contents();
+        $totalOriginal = $this->cart->total();
+        $totalDiscount = 0;
+        foreach ($items as $item) {
+            $totalDiscount += $item['qty'] * $discountNominal;
+        }
+
         $data = [
-            'items' => $this->cart->contents(),
-            'total' => $this->cart->total() 
+            'items' => $items,
+            'total' => $totalOriginal - $totalDiscount,
+            'discount' => $discountNominal
         ];
 
         return view('v_checkout', $data);
@@ -163,12 +186,16 @@ class TransaksiController extends BaseController
             return redirect()->back();
         }
 
+        $discountModel = new \App\Models\DiscountModel();
+        $discount = $discountModel->where('tanggal', date('Y-m-d'))->first();
+        $discountNominal = $discount ? $discount['nominal'] : 0;
+
         $db = \Config\Database::connect();
         $db->transStart(); 
 
         $subtotal = 0;
         foreach ($cartItems as $item) {
-            $subtotal += $item['qty'] * $item['price'];
+            $subtotal += ($item['price'] - $discountNominal) * $item['qty'];
         }
 
         $ongkir = (int) $this->request->getPost('ongkir');
@@ -195,8 +222,8 @@ class TransaksiController extends BaseController
                 'transaction_id' => $transactionId,
                 'product_id'     => $item['id'],
                 'jumlah'         => $item['qty'],
-                'diskon'         => 0,
-                'subtotal_harga' => $item['qty'] * $item['price'] 
+                'diskon'         => $discountNominal * $item['qty'],
+                'subtotal_harga' => ($item['price'] - $discountNominal) * $item['qty'] 
             ]);
         }
 

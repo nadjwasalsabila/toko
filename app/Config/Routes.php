@@ -20,6 +20,18 @@ $routes->group('produk', ['filter' => 'auth'], function ($routes) {
     $routes->get('download', 'ProdukController::download');
 });
 
+$routes->group('diskon', ['filter' => 'auth'], function ($routes) { 
+    $routes->get('', 'DiscountController::index');
+    $routes->post('', 'DiscountController::create');
+    $routes->post('edit/(:any)', 'DiscountController::edit/$1');
+    $routes->get('delete/(:any)', 'DiscountController::delete/$1');
+});
+
+$routes->group('pembelian', ['filter' => 'auth'], function ($routes) { 
+    $routes->get('', 'PembelianController::index');
+    $routes->get('status/(:any)', 'PembelianController::status/$1');
+});
+
 $routes->group('keranjang', ['filter' => 'auth'], function ($routes) {
     $routes->get('', 'TransaksiController::index');
     $routes->post('', 'TransaksiController::cart_add');
@@ -36,5 +48,6 @@ $routes->get('ajax/destinations','TransaksiController::destinations', ['filter' 
 $routes->get('ajax/costs','TransaksiController::costs', ['filter' => 'auth']);
 
 $routes->resource('api/products', ['controller' => 'Api\ProdukController']);
+$routes->resource('api/discounts', ['controller' => 'Api\DiscountController']);
 
 $routes->get('api/transactions', 'Api\TransaksiController::index');

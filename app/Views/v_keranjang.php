@@ -32,9 +32,21 @@ if (session()->getFlashData('success')) {
                 <tr>
                     <td><?php echo $item['name'] ?></td>
                     <td><img src="<?php echo base_url() . "img/" . $item['options']['foto'] ?>" width="100px"></td>
-                    <td><?php echo number_to_currency($item['price'], 'IDR') ?></td>
+                    <td>
+                        <?php if (isset($discount) && $discount > 0) : ?>
+                            <del class="text-danger" style="font-size: 0.8em;"><?= number_to_currency($item['price'], 'IDR') ?></del><br>
+                            <?= number_to_currency($item['price'] - $discount, 'IDR') ?>
+                        <?php else: ?>
+                            <?= number_to_currency($item['price'], 'IDR') ?>
+                        <?php endif; ?>
+                    </td>
                     <td><input type="number" min="1" name="qty<?php echo $i++ ?>" class="form-control" value="<?php echo $item['qty'] ?>"></td>
-                    <td><?php echo number_to_currency($item['subtotal'], 'IDR') ?></td>
+                    <td>
+                        <?php 
+                        $itemPrice = (isset($discount) && $discount > 0) ? ($item['price'] - $discount) : $item['price'];
+                        echo number_to_currency($itemPrice * $item['qty'], 'IDR');
+                        ?>
+                    </td>
                     <td>
                         <a href="<?php echo base_url('keranjang/delete/' . $item['rowid'] . '') ?>" class="btn btn-danger"><i class="bi bi-trash"></i></a>
                     </td> 

@@ -70,9 +70,21 @@
                 ?>
                         <tr>
                             <td><?= $item['name'] ?></td>
-                            <td><?= number_to_currency($item['price'], 'IDR') ?></td>
+                            <td>
+                                <?php if (isset($discount) && $discount > 0) : ?>
+                                    <del class="text-danger" style="font-size: 0.8em;"><?= number_to_currency($item['price'], 'IDR') ?></del><br>
+                                    <?= number_to_currency($item['price'] - $discount, 'IDR') ?>
+                                <?php else: ?>
+                                    <?= number_to_currency($item['price'], 'IDR') ?>
+                                <?php endif; ?>
+                            </td>
                             <td><?= $item['qty'] ?></td>
-                            <td><?= number_to_currency($item['price'] * $item['qty'], 'IDR') ?></td>
+                            <td>
+                                <?php 
+                                $itemPrice = (isset($discount) && $discount > 0) ? ($item['price'] - $discount) : $item['price'];
+                                echo number_to_currency($itemPrice * $item['qty'], 'IDR');
+                                ?>
+                            </td>
                         </tr>
                 <?php
                     endforeach;
